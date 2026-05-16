@@ -4,9 +4,23 @@ namespace App\Http\Controllers;
 
 use App\Models\Post;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Gate; // WAJIB TAMBAH INI UNTUK GATE AUTHORIZE
+use Illuminate\Routing\Controllers\HasMiddleware;
+use Illuminate\Routing\Controllers\Middleware;
 
-class PostController extends Controller
+class PostController extends Controller implements HasMiddleware
 {
+    /**
+     * Mengatur middleware Sanctum untuk mengamankan route tertentu
+     */
+    public static function middleware(): array
+    {
+        return [
+            // Kunci method store, update, dan destroy. index & show aman diakses publik
+            new Middleware('auth:sanctum', except: ['index', 'show']),
+        ];
+    }
+
     /**
      * Display a listing of the resource.
      */
@@ -25,7 +39,8 @@ class PostController extends Controller
             'body'  => 'required'
         ]);
 
-        $post = Post::create($validate);
+        // Menyimpan postingan lewat relasi user agar user_id otomatis terisi
+        $post = $request->user()->posts()->create($validate);
 
         return $post;
     }
@@ -43,6 +58,9 @@ class PostController extends Controller
      */
     public function update(Request $request, Post $post)
     {
+        // Cek policy dulu apakah user ini yang punya post-nya
+        Gate::authorize('modify', $post);
+
         $validate = $request->validate([
             'title' => 'required|max:255',
             'body'  => 'required'
@@ -58,6 +76,9 @@ class PostController extends Controller
      */
     public function destroy(Post $post)
     {
+        // Cek policy dulu apakah user ini yang punya post-nya
+        Gate::authorize('modify', $post);
+
         $post->delete();
 
         return ['message' => 'Post was Deleted!'];

@@ -13,4 +13,12 @@ class Post extends Model
         'title',
         'body',
     ];
+
+    /**
+     * Relasi ke model User (Setiap post dimiliki oleh satu user)
+     */
+    public function user()
+    {
+        return $this->belongsTo(User::class);
+    }
 }

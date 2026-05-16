@@ -13,6 +13,7 @@ return new class extends Migration
     {
         Schema::create('posts', function (Blueprint $table) {
             $table->id();
+            $table->foreignId('user_id')->constrained()->cascadeOnDelete();
             $table->string('title'); // Tambahin ini (buat judul, tipe data varchar)
             $table->text('body');    // Tambahin ini (buat isi konten, tipe data text panjang)
             $table->timestamps();

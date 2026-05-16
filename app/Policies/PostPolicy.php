@@ -9,27 +9,14 @@ use Illuminate\Auth\Access\Response;
 class PostPolicy
 {
     /**
-     * Determine whether the user can view any models.
+     * Method custom untuk mengecek apakah user adalah pemilik post.
+     * Digunakan oleh Gate::authorize('modify', $post) di PostController.
      */
-    public function viewAny(User $user): bool
+    public function modify(User $user, Post $post): Response
     {
-        return false;
-    }
-
-    /**
-     * Determine whether the user can view the model.
-     */
-    public function view(User $user, Post $post): bool
-    {
-        return false;
-    }
-
-    /**
-     * Determine whether the user can create models.
-     */
-    public function create(User $user): bool
-    {
-        return false;
+        return $user->id === $post->user_id
+            ? Response::allow()
+            : Response::deny('You do not own this post.');
     }
 
     /**
@@ -37,7 +24,8 @@ class PostPolicy
      */
     public function update(User $user, Post $post): bool
     {
-        return false;
+        // Bisa juga disamakan kodenya jika ingin memakai method bawaan Laravel
+        return $user->id === $post->user_id;
     }
 
     /**
@@ -45,22 +33,7 @@ class PostPolicy
      */
     public function delete(User $user, Post $post): bool
     {
-        return false;
-    }
-
-    /**
-     * Determine whether the user can restore the model.
-     */
-    public function restore(User $user, Post $post): bool
-    {
-        return false;
-    }
-
-    /**
-     * Determine whether the user can permanently delete the model.
-     */
-    public function forceDelete(User $user, Post $post): bool
-    {
-        return false;
+        // Bisa juga disamakan kodenya jika ingin memakai method bawaan Laravel
+        return $user->id === $post->user_id;
     }
 }
